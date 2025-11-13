@@ -1,0 +1,125 @@
+server:
+  servlet:
+    context-path: ${CONTEXT_PATH}
+  port: ${APP_PORT:8080}
+
+spring:
+  application:
+    name: resignation-service
+    version: 1.0.0
+  cloud:
+    config:
+      enabled: false
+
+  #  datasource:
+  #    url: ${DATABASE_URL}
+  #    driver-class-name: org.postgresql.Driver
+  #    username: ${DATABASE_USERNAME}
+  #    password: ${DATABASE_PASSWORD}
+  #  liquibase:
+  #    change-log: db/changelog/changelog.xml
+
+  datasource:
+    url: jdbc:h2:mem:testdb
+    driver-class-name: org.h2.Driver
+    username: test
+    password:
+  liquibase:
+    change-log: db/changelog/changelog.xml
+  jpa:
+    show-sql: true
+    open-in-view: true
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.H2Dialect
+        format_sql: true
+    hibernate:
+      ddl-auto: update
+  h2:
+    console:
+      enabled: true
+      settings:
+        web-allow-others: true
+
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:93.125.42.36:9091,93.125.42.36:9092,93.125.42.36:9093}
+    consumer:
+      group-id: resignation-consumer-group
+      properties:
+        spring.json.trusted.packages: by.javaguru.jdmik4.*
+      key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
+      value-deserializer: org.springframework.kafka.support.serializer.JsonDeserializer
+      error-handling-deserializer: org.springframework.kafka.support.serializer.ErrorHandlingDeserializer
+      isolation-level: READ_UNCOMMITTED
+    producer:
+      key-serializer: org.apache.kafka.common.serialization.StringSerializer
+      value-serializer: org.springframework.kafka.support.serializer.JsonSerializer
+      acks: all
+      retries: 5
+      properties:
+        retry.backoff.ms: 1000
+        delivery.timeout.ms: 10000
+        linger.ms: 0
+        request.timeout.ms: 4000
+        enable.idempotence: true
+        max.in.flight.requests.per.connection: 5
+      transaction-id-prefix: jdmik4-resignation-service-${random.value}-
+
+management:
+  endpoints: # Actuator configuration
+    web:
+      exposure:
+        include: health, info, metrics, env, loggers
+
+  endpoint: # Actuator configuration
+    health:
+      probes:
+        enabled: true
+      show-details: always
+    env:
+      show-values: always
+
+logging:
+  level:
+    io.opentelemetry: trace
+    org.springframework.kafka.transaction.KafkaAwareTransactionManager: DEBUG
+    org.springframework.transaction: DEBUG
+    org.springframework.orm.jpa.JpaTransactionManager: DEBUG
+    org.apache.kafka.clients.producer.internals.TransactionManager: DEBUG
+kafka:
+  topic:
+    internal-resignation-responses:
+      name: jdmik4-internal-resignation-responses
+      partitions: 3
+      replicas: 3
+      configs:
+        min.insync.replicas: 2
+    accounting-allocate-requests:
+      name: jdmik4-accounting-allocate-requests
+    security-check-requests:
+      name: jdmik4-security-check-requests
+    notification-send-requests:
+      name: jdmik4-notification-send-requests
+      partitions: 3
+      replicas: 3
+      config:
+        min.insync.replicas: 2
+    profiler-update-requests:
+      name: jdmik4-profiler-update-requests
+  consumer:
+    backoff:
+      interval: 2000
+      max.attempts: 3
+
+#
+#otel:
+#  metrics:
+#    exporter: none
+#  logs:
+#    exporter: none
+#  propagators:
+#    - tracecontext
+#  exporter:
+#    otlp:
+#      traces:
+#        endpoint: http://localhost:4318/v1/traces

@@ -1,0 +1,57 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: jdmik4-resignation-service-deployment
+  labels:
+    app: jdmik4-resignation-service-deployment
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: jdmik4-resignation-service-deployment
+  template:
+    metadata:
+      name: jdmik4-resignation-service-deployment
+      labels:
+        app: jdmik4-resignation-service-deployment
+    spec:
+      restartPolicy: Always
+      containers:
+        - name: jdmik4-resignation-service-deployment
+          image: # image container
+          imagePullPolicy: Always
+          envFrom:
+            - configMapRef:
+                name: jdmik4-resignation-service-configmap
+
+#          env:
+#            - name: server.servlet.context-path
+#              valueFrom:
+#                configMapKeyRef:
+#                  key: CONTEXT_PATH
+#                  name: jdmik4-resignation-service-configmap
+          ports:
+            - containerPort: 8080
+              protocol: TCP
+              name: http-pod
+          resources:
+            requests:
+              memory: "256Mi"
+              cpu: "200m"
+            limits:
+              memory: "550Mi"
+              cpu: "370m"
+          livenessProbe:
+            httpGet:
+              path: /jdmik4-resignation-service/actuator/health/liveness
+              port: http-pod
+            initialDelaySeconds: 200
+            periodSeconds: 50
+            failureThreshold: 5
+          readinessProbe:
+            httpGet:
+              path: /jdmik4-resignation-service/actuator/health/readiness
+              port: http-pod
+            initialDelaySeconds: 200
+            periodSeconds: 50
+            failureThreshold: 5

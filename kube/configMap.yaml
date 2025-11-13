@@ -1,0 +1,14 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: jdmik4-resignation-service-configmap
+data:
+  CONTEXT_PATH: "/jdmik4-resignation-service"
+  APP_PORT: "8080"
+  KAFKA_BOOTSTRAP_SERVERS: #kafka bootstrap services
+  LOG_KAFKA_TM_LEVEL: "INFO"
+  LOG_ROOT_LEVEL: "INFO"
+
+
+  # ACTUATOR_PATH: "/actuator"
+  #LOKI: "http://loki-stack-loki-distributed-gateway.observability:80"

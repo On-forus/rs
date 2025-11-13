@@ -1,0 +1,19 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: jdmk4-resignation-service-ingress
+  annotations:
+    nginx.ingress.kubernetes.io/use-regex: "true"
+spec:
+  ingressClassName: nginx
+  rules:
+    - host: # k8s host
+      http:
+        paths:
+          - pathType: ImplementationSpecific
+            path: /jdmik4-resignation-service(/|$)(.*)
+            backend:
+              service:
+                name: jdmik4-resignation-service
+                port:
+                  number: 9095

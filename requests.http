@@ -1,0 +1,20 @@
+
+###
+POST http://localhost:8000/api/v1/resignation/request
+Content-Type: application/json
+Authorization: Bearer {{JWT_TOKEN}}
+
+{
+  "name": "Alx2",
+  "surname": "Polse2",
+  "cvUuid": "3fa85f64-5717-4562-b3fc-2c963f66afa6",
+  "budget": 1000
+}
+
+
+
+
+
+
+
+
